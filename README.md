@@ -1,221 +1,103 @@
-# SmartDesk – Dokumentacja Projektowa i Instrukcja Obsługi
+# SmartDesk
 
-Inteligentny pulpit ucznia i narzędzie wspomagające organizację nauki, zarządzanie zadaniami oraz prowadzenie notatek, zrealizowany w technologii C# .NET Framework (Windows Forms) z bazą Microsoft SQL Server LocalDB.
-
----
+Inteligentny pulpit ucznia i desktopowe narzędzie wspomagające organizację nauki, zarządzanie zadaniami oraz prowadzenie notatek, zrealizowane w technologii C# .NET Framework (Windows Forms) z lokalną bazą Microsoft SQL Server LocalDB (`SmartDesk_DB.mdf`).
 
 ## Spis treści
 
-1. [Informacje ogólne](#1-informacje-ogólne)
-2. [Cel i zakres funkcjonalny](#2-cel-i-zakres-funkcjonalny)
-3. [Wymagania systemowe i architektura](#3-wymagania-systemowe-i-architektura)
-4. [Model danych (Baza SQL)](#4-model-danych-baza-sql)
-5. [Diagram klas i struktura kodu](#5-diagram-klas-i-struktura-kodu)
-6. [Mechanizmy niezawodności i bezpieczeństwa danych](#6-mechanizmy-niezawodności-i-bezpieczeństwa-danych)
-7. [Scenariusze testowe](#7-scenariusze-testowe)
-8. [Instrukcja kompilacji i uruchomienia](#8-instrukcja-kompilacji-i-uruchomienia)
-9. [Instrukcja użytkownika (Obsługa aplikacji)](#9-instrukcja-użytkownika-obsługa-aplikacji)
-10. [Diagnostyka i rozwiązywanie problemów](#10-diagnostyka-i-rozwiązywanie-problemów)
+- [Informacje ogólne](#informacje-ogólne)
+- [Cel i zakres funkcjonalny](#cel-i-zakres-funkcjonalny)
+- [Architektura i baza danych](#architektura-i-baza-danych)
+- [Kluczowe mechanizmy techniczne](#kluczowe-mechanizmy-techniczne)
+- [Struktura repozytorium](#struktura-repozytorium)
+- [Kompilacja i uruchomienie](#kompilacja-i-uruchomienie)
+- [Instrukcja obsługi](#instrukcja-obsługi)
+- [Diagnostyka i rozwiązywanie problemów](#diagnostyka-i-rozwiązywanie-problemów)
 
----
+## Informacje ogólne
 
-## 1. Informacje ogólne
+- **Nazwa projektu**: Inteligentny pulpit ucznia (SmartDesk)
+- **Autor**: Szymon Elendt
+- **Platforma docelowa**: .NET Framework / Windows Forms (Windows 10 / Windows 11 64-bit)
+- **Język programowania**: C#
+- **Baza danych**: Microsoft SQL Server Express LocalDB (`(LocalDB)\MSSQLLocalDB`)
+- **Licencja**: MIT
 
-* **Nazwa projektu:** Inteligentny pulpit ucznia (SmartDesk)
-* **Autor:** Szymon Elendt
-* **Platforma docelowa:** .NET Framework / Windows Forms
-* **Język programowania:** C#
-* **Licencja:** MIT
+## Cel i zakres funkcjonalny
 
----
-
-## 2. Cel i zakres funkcjonalny
-
-### Cel
-
-System ma na celu zapewnienie uczniom i studentom scentralizowanego, lekkiego środowiska desktopowego do codziennej organizacji nauki, eliminując potrzebę korzystania z rozproszonych plików tekstowych i tradycyjnych notatników papierowych.
+Celem aplikacji jest zapewnienie uczniom i studentom lekkiego, scentralizowanego środowiska desktopowego do codziennej organizacji nauki, zastępującego rozproszone pliki tekstowe i tradycyjne notatniki.
 
 ### Główne moduły
 
-* **Panel zadań (To-Do List):** Dodawanie, edycja oraz usuwanie zadań do wykonania z walidacją długości tekstu.
-* **Moduł archiwum zadań zakończonych:** Automatyczne przenoszenie odznaczonych zadań do listy historii z jednoczesnym zliczaniem ogólnej liczby wykonanych zadań.
-* **Moduł nauki i notatek (Topics & Notes):** Zarządzanie tematami, edycja obszernych notatek, ich podgląd w dedykowanym oknie modalnym oraz eksport całej bazy wiedzy do pliku tekstowego `.txt`.
-* **Panel statystyk i czasu:** Wbudowany minutnik zliczający czas spędzony z uruchomioną aplikacją, zapisywany trwale w bazie danych w formacie godzinowym (`HH:mm`).
-* **Personalizacja interfejsu (Motywy):** Przełączanie między motywem jasnym a nowoczesnym motywem ciemnym (Dark Theme) z zachowaniem czytelności kontrolek.
+- **Panel zadań (To-Do List)**: Dodawanie (z walidacją minimum 3 znaków), edycja oraz usuwanie bieżących zadań.
+- **Archiwum zadań ukończonych**: Automatyczne przenoszenie odznaczonych pozycji do historii (`TasksCompleted`) oraz zliczanie ukończonych zadań.
+- **Moduł nauki i notatek (`Topics & Notes`)**: Tworzenie tematów, edycja notatek, podgląd wybranej notatki w dedykowanym oknie modalnym oraz eksport całej bazy wiedzy do pliku `.txt` (UTF-8).
+- **Panel statystyk i czasu**: Wbudowany minutnik (`Timer`) zliczający czas pracy z aplikacją i zapisujący go w bazie w formacie godzinowym (`HH:mm`).
+- **Personalizacja interfejsu**: Przełączanie pomiędzy motywem jasnym a ciemnym (Dark Theme).
 
----
+## Architektura i baza danych
 
-## 3. Wymagania systemowe i architektura
+Aplikacja została oparta na architekturze warstwowej w ramach formularza głównego `Form1.cs`:
 
-### Wymagania systemowe
+- **Warstwa prezentacji (UI)**: Główny pulpit (`Form1.cs`, `Form1.Designer.cs`) oraz dynamiczne okna podglądu notatek z obsługą podwójnego buforowania.
+- **Warstwa logiki biznesowej**: Obsługa asynchronicznych powiadomień UI (`Task.Delay`), ochrona przed zapętlaniem zdarzeń `ItemCheck` oraz odświeżanie list.
+- **Warstwa dostępu do danych (DAL)**: Komunikacja z plikiem `SmartDesk_DB.mdf` przez ADO.NET (`SqlConnection`, `SqlCommand`, `SqlDataAdapter`) oraz typowany zestaw danych `SmartDesk_DBDS.xsd`.
 
-* **System operacyjny:** Windows 10 lub Windows 11 (64-bit).
-* **Środowisko:** .NET Framework.
-* **Silnik bazy danych:** Microsoft SQL Server Express LocalDB (`(LocalDB)\MSSQLLocalDB`).
-* **Pamięć RAM:** min. 1 GB.
-* **Miejsce na dysku:** ok. 30 MB wolnej przestrzeni.
+### Struktura tabel (`SmartDesk_DB.mdf`)
 
-### Architektura aplikacji
+- **`Tasks`** (`Id`, `content`) — aktywne zadania do wykonania.
+- **`TasksCompleted`** (`Id`, `content`) — historia ukończonych zadań.
+- **`Topics`** (`Id`, `Name`, `Note`) — tematy nauki oraz przypisane do nich notatki.
+- **`AppTime`** (`Id`, `TotalMinutes`) — łączny czas spędzony z uruchomioną aplikacją.
 
-Aplikacja została oparta na architekturze warstwowej Windows Forms zawartej w strukturze pliku projektu `SmartDesk.csproj` oraz pliku formularza `Form1.cs`:
+## Kluczowe mechanizmy techniczne
 
-* **Warstwa prezentacji (UI):** Formularz główny (`Form1.cs`, `Form1.Designer.cs`) oraz dynamicznie generowane okna podglądu notatek z obsługą podwójnego buforowania grafiki.
-* **Warstwa logiki biznesowej:** Obsługa asynchronicznych powiadomień stanu interfejsu (`Task.Delay`), kontrola zapętlania zdarzeń `ItemCheck` oraz mechanizmy automatycznego odświeżania widoków danych.
-* **Warstwa dostępu do danych (DAL):** Połączenia z plikiem bazy danych `SmartDesk_DB.mdf` za pośrednictwem obiektów ADO.NET (`SqlConnection`, `SqlCommand`, `SqlDataAdapter`) oraz schematu danych `SmartDesk_DBDS.xsd` z jawnym typowaniem parametrów `SqlDbType.NVarChar`.
+- **Pełna obsługa polskich znaków (Unicode)**: Wykorzystanie typu `NVARCHAR` z sortowaniem `COLLATE Polish_CI_AS`, parametrów `SqlDbType.NVarChar` oraz kodowania `UTF-8` podczas eksportu notatek.
+- **Blokada rekurencji zdarzeń (`isUpdatingCheckState`)**: Flaga zabezpieczająca `CheckedListBox` przed niezamierzonym wywoływaniem zdarzenia `ItemCheck` podczas programowego ładowania lub odznaczania elementów.
+- **Precyzyjna detekcja kliknięcia checkboxa**: Analiza współrzędnych kursora (`PointToClient`, `GetItemRectangle`) rozdziela kliknięcie w tekst zadania (wybór do edycji) od kliknięcia w sam checkbox (oznaczenie zadania jako ukończonego).
+- **Asynchroniczne potwierdzenie zapisu**: Tymczasowa zmiana stanu przycisku zapisu notatki na **„ZAPISANO!”** z wykorzystaniem `await Task.Delay(1500)` bez blokowania wątku interfejsu.
 
----
+## Struktura repozytorium
 
-## 4. Model danych (Baza SQL)
-
-Baza `SmartDesk_DB.mdf` przechowuje informacje w czterech autonomicznych tabelach odpowiedzialnych za zadania bieżące, historię, tematy notatek oraz czas pracy systemu.
-
-```mermaid
-erDiagram
-    Tasks {
-        int Id PK
-        nvarchar content
-    }
-
-    TasksCompleted {
-        int Id PK
-        nvarchar content
-    }
-
-    Topics {
-        int Id PK
-        nvarchar Name
-        nvarchar Note
-    }
-
-    AppTime {
-        int Id PK
-        int TotalMinutes
-    }
+```text
+SmartDesk/
+├── SmartDesk.slnx                  # Plik rozwiązania Visual Studio
+├── SmartDesk.csproj                # Plik projektu C# Windows Forms
+├── App.config                      # Konfiguracja połączenia z bazą danych
+├── Program.cs                      # Punkt wejścia aplikacji
+├── Form1.cs                        # Logika biznesowa, obsługa zdarzeń i zapytań SQL
+├── Form1.Designer.cs               # Definicja kontrolek i układu formularza
+├── Form1.resx                      # Zasoby formularza
+├── SmartDesk_DB.mdf                # Lokalna baza danych MS SQL Server LocalDB
+├── SmartDesk_DB_log.ldf            # Dziennik transakcji bazy danych
+├── SmartDesk_DBDS.xsd              # Schemat typowanego zestawu danych
+└── Properties/                     # Właściwości i zasoby zestawu
 ```
 
----
-
-## 5. Diagram klas i struktura kodu
-
-Poniżej przedstawiono uproszczony diagram klas głównego formularza aplikacji:
-
-```mermaid
-classDiagram
-    class Form1 {
-        -string connectionString
-        -bool isUpdatingCheckState
-        -bool isDarkTheme
-        -Timer appTimer
-        +Form1()
-        -InitializeAppTimer() void
-        -AppTimer_Tick(object, EventArgs) void
-        -LoadAppTime() void
-        -SaveMinuteToDatabase() void
-        -LoadTasks() void
-        -LoadCompletedTasks() void
-        -LoadTopics() void
-        -button_dodaj_zadanie_Click(object, EventArgs) void
-        -button_edytuj_zadanie_Click(object, EventArgs) void
-        -button_usun_zadanie_Click(object, EventArgs) void
-        -checkedListBox_lista_zadan_ItemCheck(object, ItemCheckEventArgs) void
-        -MoveTaskToCompleted(int, string) void
-        -button_dodaj_temat_Click(object, EventArgs) void
-        -button_zapisz_notatke_Click(object, EventArgs) void
-        -button_wyswietl_notatke_Click(object, EventArgs) void
-        -button_eksportuj_notatki_Click(object, EventArgs) void
-        -button1_Click(object, EventArgs) void
-    }
-
-    class Timer {
-        +int Interval
-        +Start()
-        +Stop()
-    }
-
-    Form1 --> Timer : zarządza
-```
-
----
-
-## 6. Mechanizmy niezawodności i bezpieczeństwa danych
-
-1. **Pełna obsługa standardu Unicode (polskie znaki):**
-   Wszystkie operacje zapisu i odczytu wykorzystują typ kolumn `NVARCHAR` w bazie danych, kodowanie `UTF-8` przy eksporcie plików tekstowych oraz jawne parametry `SqlDbType.NVarChar` w zapytaniach SQL. Eliminuje to problemy z nieprawidłowym wyświetlaniem polskich znaków. Konfiguracja kolumn wykorzystuje `COLLATE Polish_CI_AS`.
-
-2. **Ochrona przed zapętlaniem zdarzeń interfejsu (`isUpdatingCheckState`):**
-   Podczas programowego odznaczania lub ładowania elementów do `CheckedListBox` zmienna flagowa blokuje wywoływanie zdarzenia `ItemCheck`, zapobiegając błędom logicznym i nieskończonym rekurencjom.
-
-3. **Precyzyjna detekcja kliknięcia checkboxa:**
-   Zdarzenie zaznaczenia zadania analizuje współrzędne kursora myszy (`PointToClient` oraz `GetItemRectangle`), dzięki czemu kliknięcie w sam tekst zadania służy jedynie do edycji i wyboru indeksu, a ukończenie zadania następuje wyłącznie po kliknięciu w kwadracik wyboru.
-
-4. **Bezpieczna asynchroniczna informacja zwrotna:**
-   Przycisk zapisu notatki informuje o statusie operacji poprzez tymczasową zmianę etykiety na **„ZAPISANO!”** i zielone podświetlenie przy użyciu `await Task.Delay(1500)`, bez blokowania głównego wątku interfejsu (UI Thread).
-
----
-
-## 7. Scenariusze testowe
-
-| **Nr** | **Zakres testu**        | **Działanie testowe**                                                  | **Oczekiwany wynik**                                                           |
-| ------ | ----------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| **T1** | Walidacja treści        | Wpisanie zadania o długości mniejszej niż 3 znaki i kliknięcie „Dodaj” | Wyświetlenie ostrzeżenia walidacyjnego, brak zapisu w bazie                    |
-| **T2** | Obsługa polskich znaków | Dodanie zadania lub notatki zawierającej znaki typu *ą, ę, ś, ż, ź*    | Poprawny zapis i odczyt znaków bez utraty danych                               |
-| **T3** | Selektywne zaznaczanie  | Kliknięcie w tekst zadania na liście                                   | Wpisanie treści zadania do pola edycji bez oznaczania jako ukończone           |
-| **T4** | Ukończenie zadania      | Kliknięcie bezpośrednio w kwadracik checkboxa zadania                  | Przeniesienie pozycji do historii (`TasksCompleted`) i inkrementacja statystyk |
-| **T5** | Przełączanie motywów    | Kliknięcie przycisku „ZMIEŃ MOTYW”                                     | Płynna zmiana kolorystyki okien, paneli i pól tekstowych (jasny/ciemny)        |
-| **T6** | Eksport danych          | Kliknięcie „EKSPORTUJ NOTATKI” i wskazanie pliku docelowego            | Pomyślny zapis wszystkich tematów i notatek w pliku `.txt` z kodowaniem UTF-8  |
-
----
-
-## 8. Instrukcja kompilacji i uruchomienia
+## Kompilacja i uruchomienie
 
 ### Wymagania wstępne
 
-* Zainstalowane środowisko **Visual Studio 2019 lub 2022** z zainstalowanym pakietem programistycznym pulpitów Windows (`.NET desktop development`).
-* Skonfigurowana instancja **SQL Server Express LocalDB**.
+- System **Windows 10** lub **Windows 11** (64-bit, ok. 30 MB wolnego miejsca)
+- **Visual Studio 2019 / 2022** z pakietem *.NET desktop development*
+- **SQL Server Express LocalDB** (`(LocalDB)\MSSQLLocalDB`)
 
 ### Kroki uruchomienia
 
-1. Sklonuj repozytorium lub pobierz paczkę źródłową projektu ze struktury pliku `SmartDesk.slnx`.
-2. Otwórz plik rozwiązania `SmartDesk.sln` w programie Visual Studio.
-3. W oknie **Solution Explorer** kliknij plik bazy `SmartDesk_DB.mdf` i upewnij się, że właściwość **Kopiuj do katalogu wyjściowego** (*Copy to Output Directory*) ustawiona jest na **Kopiuj, jeśli nowszy** (*Copy if newer*).
-4. Zbuduj projekt skrótem klawiszowym `Ctrl + Shift + B`.
-5. Uruchom aplikację, naciskając klawisz `F5` (**Start**).
+1. Pobierz lub sklonuj repozytorium projektu.
+2. Otwórz plik rozwiązania `SmartDesk.slnx` (lub `SmartDesk.csproj`) w programie **Visual Studio**.
+3. W oknie **Solution Explorer** wybierz plik `SmartDesk_DB.mdf` i upewnij się, że właściwość **Copy to Output Directory** jest ustawiona na **Copy if newer**.
+4. Skompiluj projekt skrótem `Ctrl + Shift + B` i uruchom aplikację klawiszem `F5`.
 
----
+## Instrukcja obsługi
 
-## 9. Instrukcja użytkownika (Obsługa aplikacji)
+1. **Zarządzanie zadaniami**: Wpisz treść zadania (min. 3 znaki) i kliknij **DODAJ ZADANIE**. Kliknij tekst zadania na liście, aby wczytać je do edycji (**EDYTUJ**), lub zaznacz bezpośrednio kwadracik checkboxa, aby przenieść je do ukończonych. Zaznaczone pozycje można trwale skasować przyciskiem **USUŃ**.
+2. **Nauka i notatki**: Dodaj nowy temat przyciskiem **DODAJ TEMAT**, wybierz go z listy rozwijanej, uzupełnij treść notatki i kliknij **ZAPISZ**. Przycisk **WYŚWIETL** otwiera pełny podgląd w osobnym oknie, a **EKSPORTUJ NOTATKI** zapisuje wszystkie tematy i notatki do pliku `.txt`.
+3. **Statystyki i motyw**: Panel **STATYSTYKI** aktualizuje czas nauki co minutę i pokazuje liczbę wykonanych zadań. Przycisk **ZMIEŃ MOTYW** w prawym górnym rogu przełącza tryb jasny i ciemny.
 
-### Obsługa głównych funkcji
+## Diagnostyka i rozwiązywanie problemów
 
-#### Panel Zadań
-
-* **Dodawanie:** Wpisz treść zadania w polu tekstowym (minimum 3 znaki) i kliknij przycisk **DODAJ ZADANIE**.
-* **Edycja:** Kliknij wybrane zadanie na liście, zmień jego treść w polu edycyjnym i kliknij **EDYTUJ**.
-* **Ukończenie:** Kliknij bezpośrednio w kwadracik wyboru (checkbox) przy zadaniu – zostanie ono automatycznie przeniesione do dolnej listy zakończonych zadań.
-* **Usuwanie:** Zaznacz checkboxy przy zadaniach do skasowania i kliknij przycisk **USUŃ**, a następnie potwierdź operację w oknie dialogowym.
-
-#### Moduł Nauki i Notatek
-
-* **Dodawanie tematu:** Wpisz nazwę nowego przedmiotu lub zagadnienia w sekcji *Nauka* i kliknij **DODAJ TEMAT**.
-* **Edycja i zapis notatki:** Wybierz temat z listy rozwijanej (`ComboBox`), wprowadź treść w dużym polu tekstowym i kliknij **ZAPISZ**. Przycisk na chwilę zmieni stan na **ZAPISANO!**.
-* **Podgląd w osobnym oknie:** Kliknij przycisk **WYŚWIETL**, aby otworzyć okno dialogowe z nagłówkiem `TEMAT: {nazwa}` oraz pełną treścią notatki.
-* **Eksport do pliku:** Kliknij przycisk **EKSPORTUJ NOTATKI**, wybierz lokalizację na dysku i zapisz wszystkie wpisy jako plik tekstowy `.txt`.
-
-#### Statystyki i Motyw
-
-* Panel boczny **STATYSTYKI** na bieżąco prezentuje całkowity czas nauki, aktualizowany co minutę, oraz liczbę ukończonych zadań.
-* Przycisk **ZMIEŃ MOTYW** w prawym górnym rogu pozwala w dowolnym momencie przełączać między trybem jasnym a ciemnym.
-
----
-
-## 10. Diagnostyka i rozwiązywanie problemów
-
-| **Objaw / Komunikat**                                                  | **Możliwa przyczyna**                                                      | **Rozwiązanie**                                                                                                       |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Polskie litery zamieniają się w znaki zapytania (`?`)                  | Kolumny w bazie danych posiadają stary typ `VARCHAR` zamiast `NVARCHAR`    | Uruchom w bazie skrypt zmieniający typ kolumn na `NVARCHAR(MAX)` z kodowaniem `COLLATE Polish_CI_AS`.                 |
-| Zapisane zadania lub notatki znikają po ponownym uruchomieniu programu | Właściwość pliku bazy `.mdf` ustawiona na „Kopiuj zawsze” (*Copy always*)  | W oknie właściwości pliku `SmartDesk_DB.mdf` w Visual Studio zmień **Copy to Output Directory** na **Copy if newer**. |
-| Błąd blokady pliku bazy danych podczas startu                          | Baza danych jest otwarta w tle przez projektant SQL Server Object Explorer | Zamknij aktywne okna podglądu danych w Visual Studio i zrestartuj debugowanie.                                        |
-
----
-
-
+| Objaw / Komunikat | Możliwa przyczyna | Rozwiązanie |
+| :--- | :--- | :--- |
+| Polskie znaki zamieniają się w `?` | Kolumny w bazie mają typ `VARCHAR` zamiast `NVARCHAR` | Zmień typ kolumn w bazie na `NVARCHAR(MAX)` z `COLLATE Polish_CI_AS`. |
+| Dane znikają po restarcie aplikacji | Właściwość pliku `SmartDesk_DB.mdf` ustawiona na *Copy always* | Zmień **Copy to Output Directory** pliku `.mdf` na **Copy if newer**. |
+| Błąd blokady pliku bazy przy starcie | Plik `.mdf` jest otwarty w *SQL Server Object Explorer* | Zamknij podgląd tabel w Visual Studio i uruchom aplikację ponownie. |
